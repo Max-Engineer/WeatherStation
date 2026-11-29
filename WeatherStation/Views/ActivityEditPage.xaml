@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             xmlns:models="clr-namespace:WeatherStation.Models"
+             x:Class="WeatherStation.Views.ActivityEditPage"
+             x:DataType="vm:ActivityEditViewModel"
+             Title="{Binding PageTitle}">
+
+    <ContentPage.Resources>
+        <Style x:Key="FieldLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor"
+                    Value="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="6" MaximumWidthRequest="600">
+
+            <Border IsVisible="{Binding HasStatus}"
+                    BackgroundColor="#FEF3C7"
+                    Stroke="#F59E0B"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12"
+                    Margin="0,0,0,8">
+                <Label Text="{Binding StatusMessage}" TextColor="#92400E" />
+            </Border>
+
+            <Label Text="Activity" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding Title}"
+                   Placeholder="e.g. Walk on Achill Island"
+                   MaxLength="60"
+                   SemanticProperties.Description="Activity name" />
+
+            <Label Text="Date" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
+            <DatePicker Date="{Binding Date}"
+                        SemanticProperties.Description="Activity date" />
+
+            <Label Text="Location" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
+            <Picker Title="Choose a location"
+                    ItemsSource="{Binding Locations}"
+                    ItemDisplayBinding="{Binding DisplayName, x:DataType=models:WeatherLocation}"
+                    SelectedItem="{Binding SelectedLocation}" />
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="Outdoor activity" />
+                    <Label Text="Flag rain, wind and storms for this plan"
+                           Style="{StaticResource FieldLabel}" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1"
+                        IsToggled="{Binding IsOutdoor}"
+                        VerticalOptions="Center"
+                        SemanticProperties.Description="Outdoor activity" />
+            </Grid>
+
+            <Label Text="Notes" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
+            <Editor Text="{Binding Notes}"
+                    Placeholder="Optional: what to bring, who is coming…"
+                    MaxLength="300"
+                    HeightRequest="110"
+                    SemanticProperties.Description="Notes" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,16,0,0">
+                <Button Text="Cancel"
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
+                        TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark=White}" />
+                <Button Grid.Column="1" Text="Save" Command="{Binding SaveCommand}" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

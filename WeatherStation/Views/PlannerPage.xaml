@@ -1,16 +1,162 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
              x:Class="WeatherStation.Views.PlannerPage"
-             Title="PlannerPage">
+             x:DataType="vm:PlannerViewModel"
+             Title="Planner">
 
-    <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center">
-        <Label Text="Planner"
-               FontSize="28"
-               HorizontalOptions="Center" />
-        <Label Text="Coming soon"
+    <ContentPage.Resources>
+        <Style x:Key="CaptionLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor"
+                    Value="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+        </Style>
+
+        <Style x:Key="CardButton" TargetType="Button">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="HeightRequest" Value="38" />
+            <Setter Property="BackgroundColor"
+                    Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+            <Setter Property="TextColor"
+                    Value="{AppThemeBinding Light={StaticResource Gray900}, Dark=White}" />
+        </Style>
+
+        <!-- One activity card, used by both the Upcoming and Completed lists -->
+        <DataTemplate x:Key="ActivityCardTemplate" x:DataType="vm:ActivityItem">
+            <Border StrokeThickness="1"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="14"
+                    Margin="0,0,0,10"
+                    Opacity="{Binding CardOpacity}">
+                <VerticalStackLayout Spacing="8">
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding Title}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextDecorations="{Binding TitleDecorations}" />
+                        <Label Text="{Binding WhenWhereText}" Style="{StaticResource CaptionLabel}" />
+                    </VerticalStackLayout>
+
+                    <HorizontalStackLayout IsVisible="{Binding HasForecast}" Spacing="8">
+                        <Image Source="{Binding ForecastIcon}"
+                               WidthRequest="32"
+                               HeightRequest="32"
+                               VerticalOptions="Center"
+                               SemanticProperties.Description="{Binding ForecastDescription}" />
+                        <Label Text="{Binding ForecastText}"
+                               FontSize="13"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Border IsVisible="{Binding HasAdvice}"
+                            BackgroundColor="{Binding AdviceBackground}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="10,8">
+                        <Label Text="{Binding AdviceText}"
+                               FontSize="13"
+                               TextColor="{Binding AdviceForeground}" />
+                    </Border>
+
+                    <Label IsVisible="{Binding HasNotes}"
+                           Text="{Binding NotesText}"
+                           Style="{StaticResource CaptionLabel}" />
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                        <Button Text="{Binding CompleteText}"
+                                Style="{StaticResource CardButton}"
+                                Command="{Binding ToggleCompleteCommand}"
+                                CommandParameter="{Binding Activity}" />
+                        <Button Grid.Column="1"
+                                Text="Edit"
+                                Style="{StaticResource CardButton}"
+                                Command="{Binding EditCommand}"
+                                CommandParameter="{Binding Activity}" />
+                        <Button Grid.Column="2"
+                                Text="Delete"
+                                Style="{StaticResource CardButton}"
+                                TextColor="#B91C1C"
+                                Command="{Binding DeleteCommand}"
+                                CommandParameter="{Binding Activity}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Add and refresh -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="12,12,12,0">
+            <Button Text="+ Add activity" Command="{Binding AddCommand}" />
+            <Button Grid.Column="1"
+                    Text="↻"
+                    FontSize="20"
+                    Padding="0"
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    Command="{Binding RefreshCommand}"
+                    SemanticProperties.Description="Refresh forecasts" />
+        </Grid>
+
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsBusy, Mode=OneWay}"
+                     Command="{Binding RefreshCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="12" Spacing="12" MaximumWidthRequest="700">
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       WidthRequest="24"
+                                       HeightRequest="24"
+                                       HorizontalOptions="Center" />
+
+                    <Border IsVisible="{Binding HasStatus}"
+                            BackgroundColor="#FEF3C7"
+                            Stroke="#F59E0B"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="12">
+                        <Label Text="{Binding StatusMessage}" TextColor="#92400E" />
+                    </Border>
+
+                    <Label IsVisible="{Binding ShowEmptyState}"
+                           Text="No activities yet. Tap “Add activity” to plan something and see the forecast for that day."
+                           Style="{StaticResource CaptionLabel}"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,24,0,0" />
+
+                    <VerticalStackLayout IsVisible="{Binding HasUpcoming}" Spacing="6">
+                        <Label Text="Upcoming" FontSize="18" FontAttributes="Bold" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding UpcomingItems}"
+                                             BindableLayout.ItemTemplate="{StaticResource ActivityCardTemplate}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout IsVisible="{Binding HasCompleted}" Spacing="6">
+                        <Label Text="Completed" FontSize="18" FontAttributes="Bold" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding CompletedItems}"
+                                             BindableLayout.ItemTemplate="{StaticResource ActivityCardTemplate}" />
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!-- Required credit (CC-BY 4.0) -->
+        <Label Grid.Row="2"
+               Text="Weather data by Open-Meteo.com"
+               TextDecorations="Underline"
+               Style="{StaticResource CaptionLabel}"
                HorizontalOptions="Center"
-               TextColor="Gray" />
-    </VerticalStackLayout>
+               Padding="0,6,0,10">
+            <Label.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnCreditTapped" />
+            </Label.GestureRecognizers>
+        </Label>
 
+    </Grid>
 </ContentPage>

@@ -25,6 +25,7 @@ namespace WeatherStation
             builder.Services.AddSingleton<IUserDataService, UserDataService>();
             builder.Services.AddSingleton<IForecastCache, ForecastCache>();
             builder.Services.AddSingleton<IForecastRepository, ForecastRepository>();
+            builder.Services.AddSingleton<IActivityService, ActivityService>();
 
             // Pages (registered so they can receive services in their constructors)
             builder.Services.AddTransient<ForecastPage>();
@@ -33,6 +34,10 @@ namespace WeatherStation
             builder.Services.AddTransient<LocationsViewModel>();
             builder.Services.AddTransient<ComparePage>();
             builder.Services.AddTransient<CompareViewModel>();
+            builder.Services.AddTransient<PlannerPage>();
+            builder.Services.AddTransient<PlannerViewModel>();
+            builder.Services.AddTransient<ActivityEditPage>();
+            builder.Services.AddTransient<ActivityEditViewModel>();
 
 #if DEBUG
             builder.Logging.AddDebug();
