@@ -31,6 +31,8 @@ namespace WeatherStation
             builder.Services.AddTransient<ForecastViewModel>();
             builder.Services.AddTransient<LocationsPage>();
             builder.Services.AddTransient<LocationsViewModel>();
+            builder.Services.AddTransient<ComparePage>();
+            builder.Services.AddTransient<CompareViewModel>();
 
 #if DEBUG
             builder.Logging.AddDebug();

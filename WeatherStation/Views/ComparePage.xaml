@@ -1,16 +1,174 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             xmlns:models="clr-namespace:WeatherStation.Models"
+             xmlns:views="clr-namespace:WeatherStation.Views"
              x:Class="WeatherStation.Views.ComparePage"
-             Title="ComparePage">
+             x:DataType="vm:CompareViewModel"
+             Title="Compare">
 
-    <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center">
-        <Label Text="Compare"
-               FontSize="28"
-               HorizontalOptions="Center" />
-        <Label Text="Coming soon"
+    <ContentPage.Resources>
+        <Style x:Key="CaptionLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor"
+                    Value="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Two location pickers, swap and refresh -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto,*,Auto"
+              ColumnSpacing="6"
+              Padding="12,12,12,0">
+            <Picker Title="Location A"
+                    ItemsSource="{Binding Locations}"
+                    ItemDisplayBinding="{Binding DisplayName, x:DataType=models:WeatherLocation}"
+                    SelectedItem="{Binding LocationA}" />
+
+            <Button Grid.Column="1"
+                    Text="⇄"
+                    FontSize="20"
+                    Padding="0"
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    VerticalOptions="Center"
+                    Command="{Binding SwapCommand}"
+                    SemanticProperties.Description="Swap the two locations" />
+
+            <Picker Grid.Column="2"
+                    Title="Location B"
+                    ItemsSource="{Binding Locations}"
+                    ItemDisplayBinding="{Binding DisplayName, x:DataType=models:WeatherLocation}"
+                    SelectedItem="{Binding LocationB}" />
+
+            <Button Grid.Column="3"
+                    Text="↻"
+                    FontSize="20"
+                    Padding="0"
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    VerticalOptions="Center"
+                    Command="{Binding RefreshCommand}"
+                    SemanticProperties.Description="Refresh both forecasts" />
+        </Grid>
+
+        <!-- Pull-to-refresh on touch screens; the button covers desktop -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsBusy, Mode=OneWay}"
+                     Command="{Binding RefreshCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="12" Spacing="16">
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       WidthRequest="24"
+                                       HeightRequest="24"
+                                       HorizontalOptions="Center" />
+
+                    <!-- Message such as "choose two different locations" -->
+                    <Border IsVisible="{Binding HasStatus}"
+                            BackgroundColor="#FEF3C7"
+                            Stroke="#F59E0B"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="12">
+                        <Label Text="{Binding StatusMessage}" TextColor="#92400E" />
+                    </Border>
+
+                    <!-- At a glance -->
+                    <Border IsVisible="{Binding HasSummary}"
+                            StrokeThickness="1"
+                            Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="At a glance" FontSize="16" FontAttributes="Bold" />
+                            <Label Text="{Binding SummaryText}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Current weather, side by side -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <views:CompareSideCard Grid.Column="0" BindingContext="{Binding SideA}" />
+                        <views:CompareSideCard Grid.Column="1" BindingContext="{Binding SideB}" />
+                    </Grid>
+
+                    <!-- 7-day comparison -->
+                    <VerticalStackLayout IsVisible="{Binding HasComparison}" Spacing="4">
+                        <Label Text="7-day comparison" FontSize="18" FontAttributes="Bold" />
+
+                        <Grid ColumnDefinitions="64,*,*" ColumnSpacing="8" Padding="0,4">
+                            <Label Grid.Column="1"
+                                   Text="{Binding HeaderA}"
+                                   FontAttributes="Bold"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="2"
+                                   Text="{Binding HeaderB}"
+                                   FontAttributes="Bold"
+                                   LineBreakMode="TailTruncation" />
+                        </Grid>
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DayRows}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CompareDayRow">
+                                    <VerticalStackLayout>
+                                        <BoxView HeightRequest="1"
+                                                 Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+                                        <Grid ColumnDefinitions="64,*,*" ColumnSpacing="8" Padding="0,10">
+
+                                            <VerticalStackLayout VerticalOptions="Center">
+                                                <Label Text="{Binding DayLabel}" FontAttributes="Bold" />
+                                                <Label Text="{Binding DateLabel}" Style="{StaticResource CaptionLabel}" />
+                                            </VerticalStackLayout>
+
+                                            <HorizontalStackLayout Grid.Column="1" Spacing="6">
+                                                <Image Source="{Binding IconA}"
+                                                       WidthRequest="28"
+                                                       HeightRequest="28"
+                                                       VerticalOptions="Center"
+                                                       SemanticProperties.Description="{Binding DescriptionA}" />
+                                                <VerticalStackLayout VerticalOptions="Center">
+                                                    <Label Text="{Binding TempsA}" FontAttributes="Bold" FontSize="13" />
+                                                    <Label Text="{Binding RainA}" Style="{StaticResource CaptionLabel}" />
+                                                </VerticalStackLayout>
+                                            </HorizontalStackLayout>
+
+                                            <HorizontalStackLayout Grid.Column="2" Spacing="6">
+                                                <Image Source="{Binding IconB}"
+                                                       WidthRequest="28"
+                                                       HeightRequest="28"
+                                                       VerticalOptions="Center"
+                                                       SemanticProperties.Description="{Binding DescriptionB}" />
+                                                <VerticalStackLayout VerticalOptions="Center">
+                                                    <Label Text="{Binding TempsB}" FontAttributes="Bold" FontSize="13" />
+                                                    <Label Text="{Binding RainB}" Style="{StaticResource CaptionLabel}" />
+                                                </VerticalStackLayout>
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!-- Required credit (CC-BY 4.0) -->
+        <Label Grid.Row="2"
+               Text="Weather data by Open-Meteo.com"
+               TextDecorations="Underline"
+               Style="{StaticResource CaptionLabel}"
                HorizontalOptions="Center"
-               TextColor="Gray" />
-    </VerticalStackLayout>
+               Padding="0,6,0,10">
+            <Label.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnCreditTapped" />
+            </Label.GestureRecognizers>
+        </Label>
 
+    </Grid>
 </ContentPage>
