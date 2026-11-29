@@ -38,6 +38,8 @@ namespace WeatherStation
             builder.Services.AddTransient<PlannerViewModel>();
             builder.Services.AddTransient<ActivityEditPage>();
             builder.Services.AddTransient<ActivityEditViewModel>();
+            builder.Services.AddTransient<SettingsPage>();
+            builder.Services.AddTransient<SettingsViewModel>();
 
 #if DEBUG
             builder.Logging.AddDebug();

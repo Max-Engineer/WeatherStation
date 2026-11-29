@@ -18,7 +18,7 @@ public static class WeatherFormatter
 
         // Rounding to an int avoids "-0°".
         var rounded = (int)Math.Round(value, MidpointRounding.AwayFromZero);
-        return $"{rounded}°";
+        return $"{rounded}°{(unit == TemperatureUnit.Fahrenheit ? "F" : "C")}";
     }
 
     public static string Wind(double? kmh, WindSpeedUnit unit)
