@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using WeatherStation.Helpers;
 using WeatherStation.Models;
 using WeatherStation.Services;
 
@@ -14,9 +15,9 @@ namespace WeatherStation
 
             _settingsService = settingsService;
 
-            // Apply the saved theme now, and again whenever settings change.
-            _settingsService.SettingsChanged += (_, _) => { _ = ApplyThemeAsync(); };
-            _ = ApplyThemeAsync();
+            // Apply the saved settings now, and again whenever they change.
+            _settingsService.SettingsChanged += (_, _) => { _ = ApplySettingsAsync(); };
+            _ = ApplySettingsAsync();
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
@@ -24,11 +25,13 @@ namespace WeatherStation
             return new Window(new AppShell());
         }
 
-        private async Task ApplyThemeAsync()
+        private async Task ApplySettingsAsync()
         {
             try
             {
                 var settings = await _settingsService.GetAsync();
+
+                AnimationSettings.Enabled = settings.AnimationsEnabled;
 
                 var theme = settings.Theme switch
                 {
@@ -41,7 +44,7 @@ namespace WeatherStation
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Could not apply the theme: {ex}");
+                Debug.WriteLine($"Could not apply settings: {ex}");
             }
         }
     }

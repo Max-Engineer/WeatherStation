@@ -161,6 +161,22 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
+    public bool AnimationsEnabled
+    {
+        get => _settings.AnimationsEnabled;
+        set
+        {
+            if (!_initialized || value == _settings.AnimationsEnabled)
+            {
+                return;
+            }
+
+            _settings.AnimationsEnabled = value;
+            OnPropertyChanged();
+            _ = SaveAsync();
+        }
+    }
+
     // ---- Live examples, formatted by the same code the other tabs use ----
 
     public string TemperatureExample =>
@@ -228,6 +244,7 @@ public class SettingsViewModel : BaseViewModel
         _settings.Theme = ThemeChoice.System;
         _settings.DefaultLocationId = null;
         _settings.RefreshIntervalMinutes = 30;
+        _settings.AnimationsEnabled = true;
 
         OnPropertyChanged(string.Empty);
         await SaveAsync();

@@ -34,4 +34,7 @@ public class AppSettings
 
     // File name (not full path) of the profile photo copied into the app data folder; null = no photo.
     public string? AvatarFileName { get; set; }
+
+    // Fade-in effects. Turn off for a calmer, reduced-motion experience.
+    public bool AnimationsEnabled { get; set; } = true;
 }
