@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             xmlns:views="clr-namespace:WeatherStation.Views"
              x:Class="WeatherStation.Views.SettingsPage"
              x:DataType="vm:SettingsViewModel"
              Title="Settings">
@@ -33,6 +34,9 @@
                     Padding="12">
                 <Label Text="{Binding StatusMessage}" TextColor="#92400E" />
             </Border>
+
+            <!-- Profile photo -->
+            <views:ProfileCard BindingContext="{Binding Profile}" />
 
             <!-- Units -->
             <Border Style="{StaticResource SectionBorder}">

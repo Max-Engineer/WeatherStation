@@ -18,9 +18,10 @@ public class SettingsViewModel : BaseViewModel
     private bool _initialized;
     private string? _statusMessage;
 
-    public SettingsViewModel(ISettingsService settingsService)
+    public SettingsViewModel(ISettingsService settingsService, ProfileViewModel profile)
     {
         _settingsService = settingsService;
+        Profile = profile;
 
         DefaultLocationOptions = new List<string> { "Last viewed location" }
             .Concat(LocationCatalog.All.Select(l => l.DisplayName))
@@ -46,6 +47,8 @@ public class SettingsViewModel : BaseViewModel
         ["Every 15 minutes", "Every 30 minutes", "Every hour", "Every 2 hours"];
 
     public ICommand ResetCommand { get; }
+
+    public ProfileViewModel Profile { get; }
 
     // ---- Selected values ----
 
@@ -196,6 +199,8 @@ public class SettingsViewModel : BaseViewModel
             Debug.WriteLine($"Could not load settings: {ex}");
             StatusMessage = "Your settings could not be loaded.";
         }
+
+        await Profile.InitializeAsync();
 
         OnPropertyChanged(string.Empty);
     }

@@ -31,4 +31,7 @@ public class AppSettings
 
     // How long a saved forecast counts as fresh before we call the API again.
     public int RefreshIntervalMinutes { get; set; } = 30;
+
+    // File name (not full path) of the profile photo copied into the app data folder; null = no photo.
+    public string? AvatarFileName { get; set; }
 }
