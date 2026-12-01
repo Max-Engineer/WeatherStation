@@ -77,8 +77,8 @@ An internet connection is needed for the first forecast of each location; after 
 
 Tested on:
 
-- Windows: [fill in, e.g. Windows 11, window sizes from phone-narrow to full screen]
-- Android: [fill in, e.g. Pixel 7 emulator, API level 35, plus largest system font size]
+- Windows: Windows 10/11, window sizes from phone-narrow to full screen
+- Android: Pixel 7 emulator, API level 36, plus largest system font size
 
 Checked: all pages and navigation, both unit settings, light/dark/system themes, offline use with saved forecasts, damaged and missing JSON files, cancelled and invalid photo choices, and narrow and wide window sizes.
 
