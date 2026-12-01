@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             xmlns:behaviors="clr-namespace:WeatherStation.Behaviors"
              x:Class="WeatherStation.Views.PlannerPage"
              x:DataType="vm:PlannerViewModel"
              Title="Planner">
@@ -16,7 +17,7 @@
         <Style x:Key="CardButton" TargetType="Button">
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Padding" Value="8,0" />
-            <Setter Property="HeightRequest" Value="38" />
+            <Setter Property="MinimumHeightRequest" Value="38" />
             <Setter Property="BackgroundColor"
                     Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
             <Setter Property="TextColor"
@@ -32,6 +33,9 @@
                     Margin="0,0,0,10"
                     Opacity="{Binding CardOpacity}">
                 <VerticalStackLayout Spacing="8">
+                    <VerticalStackLayout.Behaviors>
+                        <behaviors:FadeInBehavior />
+                    </VerticalStackLayout.Behaviors>
 
                     <VerticalStackLayout Spacing="2">
                         <Label Text="{Binding Title}"

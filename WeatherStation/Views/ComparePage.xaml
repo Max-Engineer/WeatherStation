@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:WeatherStation.ViewModels"
              xmlns:models="clr-namespace:WeatherStation.Models"
              xmlns:views="clr-namespace:WeatherStation.Views"
+             xmlns:behaviors="clr-namespace:WeatherStation.Behaviors"
              x:Class="WeatherStation.Views.ComparePage"
              x:DataType="vm:CompareViewModel"
              Title="Compare">
@@ -60,7 +61,7 @@
                      IsRefreshing="{Binding IsBusy, Mode=OneWay}"
                      Command="{Binding RefreshCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="12" Spacing="16">
+                <VerticalStackLayout Padding="12" Spacing="16" MaximumWidthRequest="900">
 
                     <ActivityIndicator IsRunning="{Binding IsBusy}"
                                        IsVisible="{Binding IsBusy}"
@@ -84,6 +85,9 @@
                             Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
                             StrokeShape="RoundRectangle 16"
                             Padding="14">
+                        <Border.Behaviors>
+                            <behaviors:FadeInBehavior />
+                        </Border.Behaviors>
                         <VerticalStackLayout Spacing="4">
                             <Label Text="At a glance" FontSize="16" FontAttributes="Bold" />
                             <Label Text="{Binding SummaryText}" />
@@ -115,6 +119,9 @@
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:CompareDayRow">
                                     <VerticalStackLayout>
+                                        <VerticalStackLayout.Behaviors>
+                                            <behaviors:FadeInBehavior />
+                                        </VerticalStackLayout.Behaviors>
                                         <BoxView HeightRequest="1"
                                                  Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
                                         <Grid ColumnDefinitions="64,*,*" ColumnSpacing="8" Padding="0,10">

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:WeatherStation.ViewModels"
              xmlns:models="clr-namespace:WeatherStation.Models"
+             xmlns:behaviors="clr-namespace:WeatherStation.Behaviors"
              x:Class="WeatherStation.Views.ForecastPage"
              x:DataType="vm:ForecastViewModel"
              Title="Forecast">
@@ -17,18 +18,29 @@
 
     <Grid RowDefinitions="Auto,*,Auto">
 
-        <!-- Location picker and refresh button -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="16,12,16,0">
+        <!-- Location picker, favourite star and refresh button -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Padding="16,12,16,0">
             <Picker Title="Choose a location"
-                    ItemsSource="{Binding Locations}"
-                    ItemDisplayBinding="{Binding DisplayName, x:DataType=models:WeatherLocation}"
-                    SelectedItem="{Binding SelectedLocation}" />
-            <ActivityIndicator Grid.Column="1"
-                               IsRunning="{Binding IsBusy}"
-                               IsVisible="{Binding IsBusy}"
-                               WidthRequest="24" HeightRequest="24"
-                               VerticalOptions="Center" />
-            <Button Grid.Column="2" Text="Refresh" Command="{Binding RefreshCommand}" />
+            ItemsSource="{Binding Locations}"
+            ItemDisplayBinding="{Binding DisplayName, x:DataType=models:WeatherLocation}"
+            SelectedItem="{Binding SelectedLocation}" />
+            <Button Grid.Column="1"
+            Text="{Binding FavouriteGlyph}"
+            Command="{Binding ToggleFavouriteCommand}"
+            BackgroundColor="Transparent"
+            TextColor="#F59E0B"
+            FontSize="24"
+            Padding="0"
+            WidthRequest="44"
+            HeightRequest="44"
+            VerticalOptions="Center"
+            SemanticProperties.Description="{Binding FavouriteDescription}" />
+            <ActivityIndicator Grid.Column="2"
+                       IsRunning="{Binding IsBusy}"
+                       IsVisible="{Binding IsBusy}"
+                       WidthRequest="24" HeightRequest="24"
+                       VerticalOptions="Center" />
+            <Button Grid.Column="3" Text="Refresh" Command="{Binding RefreshCommand}" />
         </Grid>
 
         <!-- Pull-to-refresh on touch screens; the button covers desktop -->
@@ -36,7 +48,7 @@
                      IsRefreshing="{Binding IsBusy, Mode=OneWay}"
                      Command="{Binding RefreshCommand}">
             <ScrollView>
-                <VerticalStackLayout Padding="16" Spacing="16">
+                <VerticalStackLayout Padding="16" Spacing="16" MaximumWidthRequest="700">
 
                     <!-- Warning or error message -->
                     <Border IsVisible="{Binding HasStatus}"
@@ -60,6 +72,9 @@
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 20"
                             Padding="20">
+                        <Border.Behaviors>
+                            <behaviors:FadeInBehavior />
+                        </Border.Behaviors>
                         <VerticalStackLayout Spacing="14">
                             <Label Text="{Binding LocationName}"
                                    FontSize="20"
@@ -108,6 +123,9 @@
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:DailyForecastItem">
                                     <VerticalStackLayout>
+                                        <VerticalStackLayout.Behaviors>
+                                            <behaviors:FadeInBehavior />
+                                        </VerticalStackLayout.Behaviors>
                                         <BoxView HeightRequest="1"
                                                  Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
                                         <Grid ColumnDefinitions="64,44,*,Auto"

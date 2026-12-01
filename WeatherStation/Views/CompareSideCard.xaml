@@ -2,6 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             xmlns:behaviors="clr-namespace:WeatherStation.Behaviors"
              x:Class="WeatherStation.Views.CompareSideCard"
              x:DataType="vm:CompareSideViewModel">
 
@@ -22,6 +23,9 @@
                 StrokeThickness="0"
                 StrokeShape="RoundRectangle 20"
                 Padding="14">
+            <Border.Behaviors>
+                <behaviors:FadeInBehavior />
+            </Border.Behaviors>
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding LocationName}"
                        FontSize="15"

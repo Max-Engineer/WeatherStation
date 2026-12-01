@@ -2,6 +2,7 @@
 using WeatherStation.Services;
 using WeatherStation.Views;
 using WeatherStation.ViewModels;
+using System.Diagnostics;
 
 namespace WeatherStation
 {
@@ -9,6 +10,14 @@ namespace WeatherStation
     {
         public static MauiApp CreateMauiApp()
         {
+            AppDomain.CurrentDomain.UnhandledException += (_, e) => Debug.WriteLine($"Unhandled exception: {e.ExceptionObject}");
+
+            TaskScheduler.UnobservedTaskException += (_, e) =>
+            {
+                Debug.WriteLine($"Unobserved task exception: {e.Exception}");
+                e.SetObserved();
+            };
+
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()

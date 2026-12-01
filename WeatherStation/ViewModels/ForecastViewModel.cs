@@ -16,6 +16,7 @@ public class ForecastViewModel : BaseViewModel, IQueryAttributable
     private AppSettings _settings = new();
     private ForecastData? _forecast;
     private bool _isFromCache;
+    private bool _isFavourite;
     private WeatherLocation? _selectedLocation;
     private bool _isBusy;
     private string? _statusMessage;
@@ -33,6 +34,7 @@ public class ForecastViewModel : BaseViewModel, IQueryAttributable
         _settingsService = settingsService;
 
         RefreshCommand = new Command(async () => await LoadForecastAsync(forceRefresh: true));
+        ToggleFavouriteCommand = new Command(async () => await ToggleFavouriteAsync());
 
         // When settings change (Part 9), redraw using the new units.
         _settingsService.SettingsChanged += (_, _) => RedisplayForecast();
@@ -46,6 +48,27 @@ public class ForecastViewModel : BaseViewModel, IQueryAttributable
 
     public ICommand RefreshCommand { get; }
 
+    public ICommand ToggleFavouriteCommand { get; }
+
+    public bool IsFavourite
+    {
+        get => _isFavourite;
+        private set
+        {
+            if (SetProperty(ref _isFavourite, value))
+            {
+                OnPropertyChanged(nameof(FavouriteGlyph));
+                OnPropertyChanged(nameof(FavouriteDescription));
+            }
+        }
+    }
+
+    public string FavouriteGlyph => IsFavourite ? "★" : "☆";
+
+    public string FavouriteDescription => IsFavourite
+        ? "Remove this location from favourites"
+        : "Add this location to favourites";
+
     public WeatherLocation? SelectedLocation
     {
         get => _selectedLocation;
@@ -55,6 +78,8 @@ public class ForecastViewModel : BaseViewModel, IQueryAttributable
             {
                 return;
             }
+
+            _ = UpdateFavouriteAsync();
 
             if (_initialized && value is not null)
             {
@@ -140,6 +165,7 @@ public class ForecastViewModel : BaseViewModel, IQueryAttributable
     // Called by the page each time it appears; only the first call does any work.
     public async Task InitializeAsync()
     {
+             
         if (_initialized)
         {
             return;
@@ -155,6 +181,52 @@ public class ForecastViewModel : BaseViewModel, IQueryAttributable
                    ?? FindInCatalog(_settings.DefaultLocationId)
                    ?? FindInCatalog(last?.Id)
                    ?? LocationCatalog.All[0];
+    }
+
+    // Called when the location changes, and each time the page appears
+    // (favourites may have been changed on the Locations tab in the meantime).
+    public async Task UpdateFavouriteAsync()
+    {
+        var location = SelectedLocation;
+        if (location is null)
+        {
+            IsFavourite = false;
+            return;
+        }
+
+        try
+        {
+            var isFavourite = await _userData.IsFavouriteAsync(location);
+
+            // Ignore the answer if the user has already moved on to another location.
+            if (ReferenceEquals(location, SelectedLocation))
+            {
+                IsFavourite = isFavourite;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Could not check favourites: {ex}");
+        }
+    }
+
+    private async Task ToggleFavouriteAsync()
+    {
+        var location = SelectedLocation;
+        if (location is null)
+        {
+            return;
+        }
+
+        try
+        {
+            IsFavourite = await _userData.ToggleFavouriteAsync(location);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Could not update favourites: {ex}");
+            StatusMessage = "Your favourites could not be saved.";
+        }
     }
 
     // Shell calls this when another page navigates here with a "location" parameter.

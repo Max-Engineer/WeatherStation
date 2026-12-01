@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using WeatherStation.Helpers;
 using WeatherStation.ViewModels;
 
 namespace WeatherStation.Views;
@@ -17,7 +18,7 @@ public partial class PlannerPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.LoadAsync();
+        await SafeExecute.RunAsync(() => _viewModel.LoadAsync(), nameof(PlannerPage));
     }
 
     private async void OnCreditTapped(object? sender, TappedEventArgs e)

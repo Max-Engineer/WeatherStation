@@ -1,3 +1,4 @@
+using WeatherStation.Helpers;
 using WeatherStation.ViewModels;
 
 namespace WeatherStation.Views;
@@ -16,6 +17,6 @@ public partial class ActivityEditPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.InitializeAsync();
+        await SafeExecute.RunAsync(() => _viewModel.InitializeAsync(), nameof(ActivityEditPage));
     }
 }
