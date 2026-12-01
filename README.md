@@ -1,4 +1,14 @@
-# Weather Station
+# Weather Station App
+
+![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![.NET MAUI](https://img.shields.io/badge/.NET%20MAUI-Windows%20%7C%20Android-512BD4?logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-14-239120)
+![Architecture](https://img.shields.io/badge/Architecture-MVVM-0A66C2)
+![API](https://img.shields.io/badge/API-Open--Meteo-F97316)
+![Storage](https://img.shields.io/badge/Storage-JSON-6B7280)
+![Status](https://img.shields.io/badge/Status-Complete-brightgreen)
+
+A cross-platform weather app built with .NET MAUI (.NET 10) for **Windows and Android**, using the free [Open-Meteo](https://open-meteo.com/) forecast API (no API key needed).
 
 A cross-platform weather app built with .NET MAUI (.NET 10) for **Windows and Android**, using the free [Open-Meteo](https://open-meteo.com/) forecast API (no API key needed).
 
@@ -60,7 +70,7 @@ A missing file (first run) or a damaged file is handled by falling back to defau
 ## Running the project
 
 1. Install Visual Studio with the **.NET MAUI** workload and the **.NET 10 SDK**.
-2. Open `WeatherStation.sln`.
+2. Open `WeatherStation.slnx`.
 3. Choose **Windows Machine** or an **Android Emulator** and press F5.
 
 An internet connection is needed for the first forecast of each location; after that, saved copies work offline.
