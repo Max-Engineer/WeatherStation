@@ -10,8 +10,6 @@
 
 <img src="Screenshots/Main_screenshot.png" width=auto height=auto alt="Main screen picture">
 
-A cross-platform weather app built with .NET MAUI (.NET 10) for **Windows and Android**, using the free [Open-Meteo](https://open-meteo.com/) forecast API (no API key needed).
-
 Year 2 project for Cross Platform Application Development, BSc in Computing in Software Development, ATU Galway.
 
 ## Features
